@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Larsen Move Olympics</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1e1e2f, #2b5876);
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+h1 { margin-bottom: 5px; }
+
+.card {
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    padding: 20px;
+    margin: 15px auto;
+    max-width: 650px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+button {
+    margin: 6px;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 10px;
+    background: #00c6ff;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0072ff;
+    color: white;
+}
+
+.hidden { display: none; }
+
+.event {
+    text-align: left;
+    margin: 8px 0;
+    padding: 10px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+}
+
+/* Rules modal */
+#rulesModal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(20,20,30,0.97);
+    z-index: 999;
+    max-width: 650px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏅 Larsen Move Olympics</h1>
+
+<button onclick="showRules()">📜 Rules</button>
+<button onclick="resetGame()">🔁 Reset</button>
+<button onclick="randomizeInitial()">🎲 Start Game</button>
+
+<div class="card hidden" id="initialCard"></div>
+
+<div class="card hidden" id="gameCard">
+    <h2 id="roundTitle"></h2>
+
+    <div>
+        <button onclick="pick('strategy')">Strategy</button>
+        <button onclick="pick('2v2')">2v2</button>
+        <button onclick="pick('1v1')">1v1</button>
+    </div>
+
+    <div id="log"></div>
+</div>
+
+<!-- RULES MODAL -->
+<div id="rulesModal" class="card hidden">
+    <h2>🏅 Larsen Move Olympics Rules</h2>
+
+    <p>
+        The game is a best-of-7 style series made up of randomized events.
+    </p>
+
+    <p>
+        Phase 1 consists of an initial simulation where one event is randomly generated per category.
+    </p>
+
+    <p>
+        In Phase 2, each round conceptually follows a “loser picks the category” format,
+        and a new event is randomly generated from that category.
+    </p>
+
+    <button onclick="hideRules()">⬅ Close</button>
+</div>
+
+<script>
+
+// ---------------- DATA ----------------
+const strategy = ["Chess","Checkers","Connect 4","UNO","Jenga","iMessage Games","Wordle/Linkedin Games"];
+const team = ["Basketball","Soccer","Football","Volleyball","Kickball","Dodgeball","Trivia"];
+const two = ["Pickleball","Basketball (2v2)","Cornhole","Bocce","Ping pong (doubles)","Spikeball"];
+const one = ["Ping pong (singles)","Cornhole (1v1)","Bocce (1v1)","Mario Party","Halfcourt shot","Pie baking","Mario Kart","Wii Sports"];
+
+const nonTeam = {
+    strategy,
+    "2v2": two,
+    "1v1": one
+};
+
+// ---------------- STATE ----------------
+let round = 1;
+let usedEvents = new Set();
+
+// ---------------- HELPERS ----------------
+function rand(arr){
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+// TRUE GLOBAL NO DUPLICATES
+function uniqueRand(arr){
+    let available = arr.filter(item => !usedEvents.has(item));
+
+    if (available.length === 0) {
+        return rand(arr); // fallback safety
+    }
+
+    let event = rand(available);
+    usedEvents.add(event);
+    return event;
+}
+
+// ---------------- START GAME ----------------
+function randomizeInitial(){
+
+    usedEvents = new Set();
+    round = 1;
+
+    document.getElementById("log").innerHTML = "";
+
+    document.getElementById("initialCard").innerHTML = `
+        <h2>Initial Simulation (Phase 1)</h2>
+        <p>🎮 Strategy: ${rand(strategy)}</p>
+        <p>🏈 Team: ${rand(team)}</p>
+        <p>🏓 2v2: ${rand(two)}</p>
+        <p>🥇 1v1: ${rand(one)}</p>
+    `;
+
+    document.getElementById("initialCard").classList.remove("hidden");
+    document.getElementById("gameCard").classList.remove("hidden");
+
+    updateRound();
+}
+
+// ---------------- GAME ----------------
+function updateRound(){
+
+    if (round === 4) {
+        document.getElementById("roundTitle").innerText = "Phase 2 — Selections";
+    } else {
+        document.getElementById("roundTitle").innerText =
+            `Round ${round}`;
+    }
+}
+
+function pick(cat){
+
+    let event = uniqueRand(nonTeam[cat]);
+
+    let log = document.getElementById("log");
+
+    let div = document.createElement("div");
+    div.className = "event";
+    div.innerHTML = `<b>Round ${round}</b>: ${event}`;
+    log.appendChild(div);
+
+    round++;
+
+    if (round > 7) {
+        endGame();
+    } else {
+        updateRound();
+    }
+}
+
+// ---------------- END ----------------
+function endGame(){
+    document.getElementById("roundTitle").innerText = "🏁 Larsen Move Olympics Complete";
+}
+
+// ---------------- RULES ----------------
+function showRules(){
+    document.getElementById("rulesModal").classList.remove("hidden");
+}
+
+function hideRules(){
+    document.getElementById("rulesModal").classList.add("hidden");
+}
+
+// ---------------- RESET ----------------
+function resetGame(){
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
